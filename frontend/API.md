@@ -1,5 +1,7 @@
 # API contract (proposed)
 
+**No backend implements this yet.** The frontend currently uses the in-browser mock (`USE_MOCK = true` in `js/config.js`). PHP and MySQL integration is pending.
+
 Base path `/api`, same origin as the pages. JSON in and out. The working reference is `js/mock/server.js`.
 
 - Session cookie: HttpOnly, SameSite, Secure in production; regenerate the ID on login.

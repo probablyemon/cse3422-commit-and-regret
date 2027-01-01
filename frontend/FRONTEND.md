@@ -2,13 +2,24 @@
 
 HTML5, CSS3, Bootstrap 5 (CSS only), vanilla JavaScript, Chart.js. No build step.
 
+## Current status
+
+This is a frontend demonstration, **not production ready**.
+- All data comes from a mock API in the browser with sample data.
+- Sign-in is a demonstration, not production authentication.
+- MySQL is not connected and the PHP backend integration is pending.
+- Bootstrap, Chart.js and Google Fonts load from CDNs and need internet access.
+- Firefox, Safari, physical touch devices and screen readers are unverified.
+
+Test evidence and known issues are in `VERIFICATION.md`.
+
 ## Run
 
-Double-click `index.html`, or serve the folder over HTTP (needed later for the PHP API):
+Double-click `index.html`, or serve the folder over HTTP (needed later for the PHP API). From the repository root:
 
     php -S localhost:8000 -t frontend
 
-Open http://localhost:8000/. Demo logins are in `js/mock/seed.js`; the sign-in page has a "Fill demo login" button.
+Open http://localhost:8000/. Sample logins are in `js/mock/seed.js`; the sign-in page has a "Fill sample login" button.
 
 The scripts are plain `<script defer>` files, not ES modules, because browsers block modules on `file://` and the pages came up blank. Each file registers itself as `SS['folder/name']`. When you add a file, add its tag to every HTML page that needs it, after the files it depends on.
 
@@ -53,6 +64,6 @@ Button to Progress shows an indeterminate bar, because a normal request reports 
 ## Not done
 
 - No automated tests in the repository.
-- Demo registrations and password changes last only for the browser tab: password hashes are kept in sessionStorage, never localStorage.
+- Registrations and password changes work only in the tab that made them: password hashes are kept in sessionStorage, never localStorage. See the known issues in `VERIFICATION.md`.
 - Bootstrap, Chart.js and fonts load from a CDN without integrity hashes; copy them locally before an offline demo.
 - Not checked: Firefox, Safari, a physical touch device, a screen reader, Lighthouse.
