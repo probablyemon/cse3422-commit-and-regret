@@ -40,6 +40,6 @@ Base path `/api`, same origin as the pages. JSON in and out. The working referen
 |---|---|---|
 | GET | /admin/stats | counts, completion, activity[], registrations[], byPath[], gapStatus[], bySkill[], completionBy[], matching[] |
 | GET, PATCH | /admin/users, /admin/users/{id} | active |
-| GET, POST, PUT, DELETE | /admin/{paths,skills,questions,resources,guide-items,tags}[/{id}] | 409 when in use |
+| GET, POST, PUT, DELETE | /admin/{paths,skills,questions,resources,guide-items,tags}[/{id}] | 409 when in use (a skill is in use if a path, question, resource, guide item, student selection, wanted list or attempt refers to it) |
 | GET, PUT | /admin/matching-rules | enabled, weights 0–3, minScore 1–6; skills accept pathTargets {pathId: level} |
 | POST | /admin/reset | demo only; do not build in PHP |

@@ -64,6 +64,6 @@ Button to Progress shows an indeterminate bar, because a normal request reports 
 ## Not done
 
 - No automated tests in the repository.
-- Registrations and password changes work only in the tab that made them: password hashes are kept in sessionStorage, never localStorage. See the known issues in `VERIFICATION.md`.
+- Registrations and password changes work only in the tab that made them: password hashes are kept in sessionStorage, never localStorage. After the tab closes, a registered user creates the account again with the same email; saved progress is kept.
 - Bootstrap, Chart.js and fonts load from a CDN without integrity hashes; copy them locally before an offline demo.
 - Not checked: Firefox, Safari, a physical touch device, a screen reader, Lighthouse.

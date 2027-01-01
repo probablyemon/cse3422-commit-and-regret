@@ -15,7 +15,13 @@ const log = (text, userId) => { db.activity.unshift({ id: uid('ev'), text, userI
 const LEVELS = ['No Knowledge', 'Beginner', 'Intermediate', 'Advanced'];
 const MIN_SCORE = { Beginner: 40, Intermediate: 70, Advanced: 85 }; // assumption, to be confirmed by the team
 let db;
-const load = () => { try { db = JSON.parse(localStorage.getItem(DB_KEY)) || seed(); } catch { db = seed(); } };
+const load = () => { try { db = JSON.parse(localStorage.getItem(DB_KEY)) || seed(); } catch { db = seed(); }
+  const known = new Set(db.skills.map((s) => s.id));
+  for (const u of db.users) {
+    u.levels = Object.fromEntries(Object.entries(u.levels).filter(([id]) => known.has(id)));
+    if (u.wants) u.wants = u.wants.filter((id) => known.has(id));
+  }
+};
 const save = () => localStorage.setItem(DB_KEY, JSON.stringify(db));
 const fail = (status, message, fields) => { throw new ApiError(status, message, fields); };
 const uid = (p) => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
@@ -127,8 +133,9 @@ function admin(method, [res, id], body) {
   if (method === 'GET') return { items: list };
   if (method === 'DELETE') {
     byId(list, id);
-    if (res === 'skills' && (db.questions.some((x) => x.skillId === id) || db.paths.some((p) => id in p.targets) || db.resources.some((x) => x.skillId === id) || db.guideItems.some((x) => x.skillId === id)))
-      fail(409, 'This skill is still used by a path, question, resource or guide item.');
+    if (res === 'skills' && (db.questions.some((x) => x.skillId === id) || db.paths.some((p) => id in p.targets) || db.resources.some((x) => x.skillId === id) || db.guideItems.some((x) => x.skillId === id)
+      || db.users.some((u) => id in u.levels || (u.wants || []).includes(id)) || db.attempts.some((x) => x.skillId === id)))
+      fail(409, 'This skill is still used by a path, question, resource, guide item or student.');
     if (res === 'paths' && db.users.some((u) => u.pathId === id)) fail(409, 'Students are following this path.');
     db[spec.table] = list.filter((x) => x.id !== id);
     if (res === 'resources') db.guideItems.forEach((g) => { g.resourceIds = (g.resourceIds || []).filter((r) => r !== id); });
@@ -157,6 +164,7 @@ async function route(method, path, body = {}) {
     if (b === 'login') {
       need(body, ['email', 'password']);
       const u = db.users.find((x) => x.email === body.email.trim().toLowerCase() && x.role === body.role);
+      if (u?.registered && !secrets()[u.id]) fail(401, 'This account’s password was kept only in the tab that created it. Use “Create account” with the same email to set a new one; your saved progress is kept.');
       const ok = u && await checkPassword(u, body.password);
       if (!ok) fail(401, 'Email or password is incorrect.');
       if (!u.active) fail(403, 'This account is deactivated.');
@@ -165,10 +173,16 @@ async function route(method, path, body = {}) {
     if (b === 'register') {
       need(body, ['name', 'email', 'password']);
       const email = body.email.trim().toLowerCase();
-      if (db.users.some((x) => x.email === email)) fail(422, 'Check the highlighted fields.', { email: 'This email is already registered.' });
+      const old = db.users.find((x) => x.email === email);
+      if (old && !(old.registered && old.active && !secrets()[old.id])) fail(422, 'Check the highlighted fields.', { email: 'This email is already registered.' });
       if (body.password.length < 8) fail(422, 'Check the highlighted fields.', { password: 'Use at least 8 characters.' });
+      if (old) {
+        setSecret(old.id, await digest(body.password));
+        old.name = body.name.trim(); old.university = String(body.university || '').trim() || old.university;
+        save(); return { ok: true };
+      }
       const id = uid('u'); setSecret(id, await digest(body.password));
-      db.users.push({ id, name: body.name.trim(), email, role: 'student', active: true, university: String(body.university || '').trim(), department: '', year: '', joinedAt: new Date().toISOString().slice(0, 10), wants: [], pathId: null, levels: {}, tags: [], favorites: [], bookmarks: [], progress: {}, prefs: { optIn: false, visible: false, emailNotices: false, requestAlerts: true } });
+      db.users.push({ id, name: body.name.trim(), email, role: 'student', registered: true, active: true, university: String(body.university || '').trim(), department: '', year: '', joinedAt: new Date().toISOString().slice(0, 10), wants: [], pathId: null, levels: {}, tags: [], favorites: [], bookmarks: [], progress: {}, prefs: { optIn: false, visible: false, emailNotices: false, requestAlerts: true } });
       log('Registered a preview account', id); save(); return { ok: true };
     }
     if (b === 'password') {

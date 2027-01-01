@@ -20,7 +20,7 @@ render(card, html`${mode !== 'admin' && html`<nav class="segment" aria-label="Ac
 <p class="muted">${register ? 'It takes less than a minute.' : 'Enter your email and password.'}</p>
 ${notice && html`<p class="alert-s">${notice}</p>`}
 ${demo && html`<div class="alert-s small-text mb-3 d-flex flex-wrap justify-content-between align-items-center gap-2"><span><strong>Preview Mode.</strong> Sample data only. ${mode === 'admin' ? 'Administrator' : 'Student'} login:<br>Email <code>${demo.email}</code><br>Password <code>${demo.password}</code></span><button type="button" class="btn-s soft sm" id="fill">Fill sample login</button></div>`}
-${register && USE_MOCK && html`<p class="alert-s small-text">Preview accounts work in this browser tab only; passwords are never written to permanent storage.</p>`}
+${register && USE_MOCK && html`<p class="alert-s small-text">Your password is kept only in this browser tab. After closing it, create the account again with the same email to continue with your saved progress.</p>`}
 <form>
 <p class="alert-s error" data-form-error role="alert" hidden></p>
 ${register && input('name', 'Full name', 'text', 'name')}

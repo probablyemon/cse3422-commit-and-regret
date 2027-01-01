@@ -4,7 +4,18 @@
 
 Student workspace: `student-dashboard.html`. Admin workspace: `admin-dashboard.html`.
 
-## 1. Tests executed on commit 68f2890
+## 1. Tests executed after the two bug fixes
+Run on the fixed code (`js/mock/server.js` and `js/pages/auth.js` changed on top of commit 1646fef), with the same browser and setup as described below.
+
+| Set | `file://` | HTTP | Script errors |
+|---|---|---|---|
+| Bug fix checks | 11/11 | 11/11 | none |
+| Student and admin journeys | 72/72 | 72/72 | none |
+| Interaction checks | 15/15 | 15/15 | none |
+
+The bug fix checks call the mock API inside the browser: selected and wanted skills cannot be deleted; an unused skill can; stored data that already had a deleted skill is repaired; a registered account explains itself after its tab closes and can be set up again with the same email, keeping its record and learning path; a duplicate email in the same tab, a sample profile's email and a deactivated account are still refused.
+
+## Earlier run on commit 68f2890
 Headless Microsoft Edge driven over the DevTools protocol, 1366 px desktop and emulated 375 px mobile. The same sets were run opened from disk (`file://`) and served by `python -m http.server`. The test scripts are local tools and are **not in the repository**, so these results cannot be re-run from a clone.
 
 | Set | `file://` | HTTP | Script errors |
@@ -47,10 +58,12 @@ Done in the desktop app's built-in browser on earlier builds; the code has chang
 - Firefox, Safari, Chrome itself, a physical phone or touch device, a screen reader, Lighthouse, a contrast audit.
 - Any PHP backend or MySQL database.
 
-## Known issues
-Both were reproduced in headless Edge on commit 68f2890. Not yet fixed.
-1. **Deleting a skill that only students have selected** succeeds. Their profile then lists "Unknown", and saving the skill list fails (404) unless that entry is removed. The delete rule should also check student skills, wanted skills and attempts.
-2. **A registered account cannot sign in after its tab is closed**, and the email stays taken until the sample data is reset. The record persists, but the password hash is kept only for the tab.
+## Fixed issues
+Both were reproduced on commit 68f2890.
+1. **Deleting a skill that students use** left "Unknown" in their profile and blocked saving. Such a skill can no longer be deleted (409), and already affected stored data is cleaned on load.
+2. **A registered account was stuck after its tab closed.** Passwords are still never written to permanent storage, so the old password cannot be checked in a new tab. The sign-in page now says so, and "Create account" with the same email sets a new password and keeps the saved profile and progress.
+
+Because of this rule, anyone using the same browser can set a new password for a preview account whose tab is closed. This is acceptable only for the mock; the PHP backend must use stored password hashes and a proper reset flow. Accounts registered before this fix are not recognised: reset the sample data to free their email.
 
 ## Limitations
 - Quiz answers and sample passwords are in the browser code. The PHP backend must score quizzes on the server.
