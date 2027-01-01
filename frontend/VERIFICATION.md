@@ -1,6 +1,6 @@
 # Frontend verification report
 
-**Status: a frontend demonstration, not production ready.** It runs on mock API data held in the browser. Authentication is a demonstration only. MySQL is not connected and PHP backend integration is pending.
+**Status: a frontend demonstration, not production ready.** It runs on mock API data held in the browser. Authentication is a demonstration only. It is not connected to the PHP backend or MySQL yet; backend tests are described in `backend/README.md`.
 
 Student workspace: `student-dashboard.html`. Admin workspace: `admin-dashboard.html`.
 

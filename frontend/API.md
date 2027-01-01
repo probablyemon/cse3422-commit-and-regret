@@ -1,13 +1,17 @@
 # API contract (proposed)
 
-**No backend implements this yet.** The frontend currently uses the in-browser mock (`USE_MOCK = true` in `js/config.js`). PHP and MySQL integration is pending.
+**Partly implemented.** The PHP backend in `backend/` has the Auth routes, `GET /profile` (learning fields empty), `GET /admin/users` and `PATCH /admin/users/{id}`. Everything else exists only in the mock. The frontend still uses the mock (`USE_MOCK = true` in `js/config.js`).
 
 Base path `/api`, same origin as the pages. JSON in and out. The working reference is `js/mock/server.js`.
 
 - Session cookie: HttpOnly, SameSite, Secure in production; regenerate the ID on login.
 - `GET /auth/me` returns `{user, csrfToken}`; every non-GET request sends `X-CSRF-Token`.
-- Errors: `{"error": {"message": "...", "fields": {"email": "..."}}}` with 401, 403, 404, 409 or 422.
+- Errors: `{"error": {"message": "...", "fields": {"email": "..."}}}` with 400, 401, 403, 404, 405, 409, 413, 415, 422 or 500. A missing or wrong CSRF token is 403.
+- `register` returns 201 `{ok}`. `login` returns `{user, csrfToken}`; `logout` and `password` return a new `csrfToken`.
+- IDs are strings.
 - Role and record ownership are checked on the server for every route.
+
+Before `USE_MOCK` can be switched off: the login and register pages send a POST without first calling `/auth/me`, so `js/core/api.js` must fetch the CSRF token before its first non-GET request.
 
 ## Auth
 | Method | Path | Body / result |

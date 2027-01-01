@@ -7,7 +7,7 @@ HTML5, CSS3, Bootstrap 5 (CSS only), vanilla JavaScript, Chart.js. No build step
 This is a frontend demonstration, **not production ready**.
 - All data comes from a mock API in the browser with sample data.
 - Sign-in is a demonstration, not production authentication.
-- MySQL is not connected and the PHP backend integration is pending.
+- The frontend is not connected to the backend yet. Phase 1 of the PHP backend (accounts and roles) is in `backend/`.
 - Bootstrap, Chart.js and Google Fonts load from CDNs and need internet access.
 - Firefox, Safari, physical touch devices and screen readers are unverified.
 
